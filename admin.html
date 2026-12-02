@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OBJECT / GARMENT — Studio Admin OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F6F5F2;
+      --surface: #FFFFFF;
+      --ink: #111111;
+      --muted: #6E6D68;
+      --hairline: rgba(17, 17, 17, 0.16);
+      --ok: #155724;
+      --err: #9B1C1C;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; }
+    button { font-family: inherit; cursor: pointer; background: none; border: none; color: inherit; }
+
+    /* Auth Gate Overlay */
+    .auth-gate {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .auth-card {
+      width: min(420px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--ink);
+      padding: 32px;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+
+    /* Shell Layout */
+    .shell { display: none; min-height: 100vh; grid-template-columns: 240px 1fr; }
+    .shell.active { display: grid; }
+    @media (max-width: 820px) { .shell.active { grid-template-columns: 1fr; } }
+
+    aside {
+      border-right: 1px solid var(--hairline);
+      background: var(--surface);
+      padding: 24px 18px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .nav-item {
+      display: block; width: 100%; text-align: left;
+      padding: 10px 12px; font-size: 13px;
+      border: 1px solid transparent;
+      margin-bottom: 4px;
+    }
+    .nav-item.active, .nav-item:hover { border-color: var(--ink); background: var(--bg); }
+
+    main { padding: 28px 32px; overflow-x: auto; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 18px; margin-bottom: 24px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      margin-bottom: 28px;
+    }
+    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi { padding: 20px; border-right: 1px solid var(--hairline); }
+    .kpi:last-child { border-right: none; }
+    .kpi-val { font-size: 26px; font-weight: 500; margin-top: 8px; letter-spacing: -0.02em; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--hairline); }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--hairline); font-size: 13px; }
+    th { font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; color: var(--muted); background: var(--bg); }
+
+    .btn-primary {
+      background: var(--ink); color: var(--bg);
+      padding: 10px 16px;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase;
+    }
+    .btn-outline {
+      border: 1px solid var(--ink);
+      padding: 6px 12px;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase;
+    }
+    .btn-outline:hover { background: var(--ink); color: var(--bg); }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field label { font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; color: var(--muted); }
+    .field input, .field textarea, .field select {
+      border: 1px solid var(--hairline); background: var(--surface);
+      padding: 10px 12px; font-size: 13px; font-family: inherit;
+    }
+    .badge { padding: 3px 8px; border: 1px solid var(--hairline); font-family: 'JetBrains Mono', monospace; font-size: 10px; }
+    .badge.ok { border-color: var(--ok); color: var(--ok); background: #F0FDF4; }
+    .alert { padding: 10px 12px; font-size: 12px; border: 1px solid var(--err); color: var(--err); background: #FEF2F2; }
+  </style>
+</head>
+<body>
+
+  <!-- JWT Authentication Gate -->
+  <div class="auth-gate" id="authGate">
+    <form class="auth-card" id="loginForm">
+      <div class="mono" style="color: var(--muted);">OBJECT / GARMENT — RESTRICTED</div>
+      <h1 style="font-size: 22px; font-weight: 500; letter-spacing: -0.02em;">Studio Admin OS</h1>
+      <p style="font-size: 12px; color: var(--muted);">Authenticate via JWT session token to manage payment ledgers, inventory stock, and editorial CMS.</p>
+      <div class="field">
+        <label>Studio Email</label>
+        <input type="email" id="loginEmail" value="office@object-garment.co" required />
+      </div>
+      <div class="field">
+        <label>Studio Passkey</label>
+        <input type="password" id="loginKey" value="ATELIER-ADMIN-2026" required />
+      </div>
+      <div id="loginError"></div>
+      <button type="submit" class="btn-primary" style="width: 100%; padding: 13px;">Authenticate Session →</button>
+      <a href="/" class="mono" style="text-align: center; color: var(--muted);">← Return to Public Storefront</a>
+    </form>
+  </div>
+
+  <!-- Authenticated Admin Workspace -->
+  <div class="shell" id="adminShell">
+    <aside>
+      <div>
+        <div class="mono" style="font-weight: 600; margin-bottom: 24px; padding-left: 12px;">OBJECT / STUDIO OS</div>
+        <button class="nav-item active" data-tab="overview">01. Overview & Payments</button>
+        <button class="nav-item" data-tab="catalog">02. Garment Inventory</button>
+        <button class="nav-item" data-tab="orders">03. Orders & Fulfillment</button>
+        <button class="nav-item" data-tab="fittings">04. Private Fittings</button>
+        <button class="nav-item" data-tab="cms">05. Editorial CMS & Promos</button>
+        <button class="nav-item" data-tab="security">06. Security Audit Log</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <a href="/" target="_blank" class="btn-outline" style="text-align: center;">Live Storefront ↗</a>
+        <button class="btn-outline" onclick="logout()">Terminate JWT Session</button>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div>
+          <div class="mono" style="color: var(--muted);" id="sessionUser">SESSION: AUTHENTICATED</div>
+          <h2 id="tabTitle" style="font-size: 20px; font-weight: 500; margin-top: 4px;">Overview & Payment Telemetry</h2>
+        </div>
+        <button class="btn-outline" onclick="loadDashboard()">↻ Sync Server State</button>
+      </div>
+
+      <div id="tabContent"></div>
+    </main>
+  </div>
+
+  <script>
+    let token = sessionStorage.getItem('og_admin_jwt') || '';
+    let state = null;
+    let currentTab = 'overview';
+
+    if (token) {
+      loadDashboard();
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const errBox = document.getElementById('loginError');
+      errBox.innerHTML = '';
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: document.getElementById('loginEmail').value,
+            passkey: document.getElementById('loginKey').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Authentication failed');
+        token = data.token;
+        sessionStorage.setItem('og_admin_jwt', token);
+        document.getElementById('sessionUser').textContent = `JWT ACTIVE — ${data.email}`;
+        loadDashboard();
+      } catch (err) {
+        errBox.innerHTML = `<div class="alert">${err.message}</div>`;
+      }
+    });
+
+    function logout() {
+      sessionStorage.removeItem('og_admin_jwt');
+      token = '';
+      document.getElementById('adminShell').classList.remove('active');
+      document.getElementById('authGate').style.display = 'flex';
+    }
+
+    async function apiFetch(url, options = {}) {
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+          ...(options.headers || {})
+        }
+      });
+      if (res.status === 401 || res.status === 403) {
+        logout();
+        throw new Error('Session expired');
+      }
+      return res.json();
+    }
+
+    async function loadDashboard() {
+      try {
+        state = await apiFetch('/api/admin/dashboard');
+        document.getElementById('authGate').style.display = 'none';
+        document.getElementById('adminShell').classList.add('active');
+        renderTab();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTab = btn.dataset.tab;
+        renderTab();
+      });
+    });
+
+    function renderTab() {
+      if (!state) return;
+      const el = document.getElementById('tabContent');
+      const titles = {
+        overview: 'Overview & Payment Telemetry',
+        catalog: 'Garment Catalog & EU Size Matrix',
+        orders: 'Verified Orders & Fulfillment',
+        fittings: 'Private Showroom Fittings',
+        cms: 'Editorial CMS & Promo Rules',
+        security: 'Cryptographic Security & Audit Log'
+      };
+      document.getElementById('tabTitle').textContent = titles[currentTab];
+
+      if (currentTab === 'overview') {
+        const m = state.metrics;
+        el.innerHTML = `
+          <div class="kpi-grid">
+            <div class="kpi"><div class="mono" style="color:var(--muted);">VERIFIED GROSS REVENUE</div><div class="kpi-val">$${m.totalRevenue.toLocaleString()}</div></div>
+            <div class="kpi"><div class="mono" style="color:var(--muted);">SETTLED ORDERS</div><div class="kpi-val">${m.orderCount}</div></div>
+            <div class="kpi"><div class="mono" style="color:var(--muted);">AVERAGE ORDER VALUE</div><div class="kpi-val">$${m.avgOrderValue.toLocaleString()}</div></div>
+            <div class="kpi"><div class="mono" style="color:var(--muted);">PAYMENT ENGINE</div><div class="kpi-val" style="font-size:15px;">${m.liveStripeEnabled ? 'STRIPE LIVE' : 'HMAC SANDBOX'}</div></div>
+          </div>
+          <div class="mono" style="margin-bottom:12px;">RECENT VERIFIED TRANSACTIONS</div>
+          <table>
+            <thead><tr><th>Order ID</th><th>PaymentIntent</th><th>Client</th><th>Total</th><th>Payment</th><th>Fulfillment</th></tr></thead>
+            <tbody>
+              ${state.orders.map(o => `
+                <tr>
+                  <td class="mono">${o.id}</td>
+                  <td class="mono" style="color:var(--muted);">${o.paymentIntentId}</td>
+                  <td>${o.customer.name}<br><span style="font-size:11px;color:var(--muted);">${o.customer.email}</span></td>
+                  <td class="mono">$${o.total.toLocaleString()}</td>
+                  <td><span class="badge ok">${o.paymentStatus}</span></td>
+                  <td>${o.fulfillmentStatus}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } else if (currentTab === 'catalog') {
+        el.innerHTML = `
+          <div style="background:var(--surface);border:1px solid var(--hairline);padding:20px;margin-bottom:24px;">
+            <div class="mono" style="margin-bottom:12px;">ADD / UPDATE ARCHIVE GARMENT</div>
+            <form id="prodForm" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+              <div class="field"><label>SKU Code</label><input name="id" placeholder="OBJ-07" required /></div>
+              <div class="field"><label>Garment Title</label><input name="name" placeholder="Structured Wool Blazer" required /></div>
+              <div class="field"><label>Category</label><select name="category"><option>Outerwear</option><option>Tailoring</option><option>Shirting</option><option>Knitwear</option><option>Footwear</option></select></div>
+              <div class="field"><label>Price (USD)</label><input name="price" type="number" placeholder="980" required /></div>
+              <div class="field"><label>Fabric & GSM</label><input name="fabric" placeholder="100% Virgin Wool — 420 GSM" /></div>
+              <div class="field"><label>Image URL</label><input name="image" placeholder="https://images.unsplash.com/..." /></div>
+              <div style="grid-column:1/-1;"><button class="btn-primary" type="submit">Save Garment to Server</button></div>
+            </form>
+          </div>
+          <table>
+            <thead><tr><th>SKU</th><th>Garment</th><th>Category</th><th>Price</th><th>EU Stock (46/48/50/52)</th><th>Action</th></tr></thead>
+            <tbody>
+              ${state.products.map(p => `
+                <tr>
+                  <td class="mono">${p.id}</td>
+                  <td><strong>${p.name}</strong><br><span style="font-size:11px;color:var(--muted);">${p.fabric}</span></td>
+                  <td>${p.category}</td>
+                  <td class="mono">$${p.price}</td>
+                  <td class="mono">${p.stock['46']||0} / ${p.stock['48']||0} / ${p.stock['50']||0} / ${p.stock['52']||0}</td>
+                  <td><button class="btn-outline" onclick="deleteProduct('${p.id}')">Delete</button></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+        document.getElementById('prodForm').addEventListener('submit', async e => {
+          e.preventDefault();
+          const fd = Object.fromEntries(new FormData(e.target));
+          await apiFetch('/api/admin/products', { method: 'POST', body: JSON.stringify(fd) });
+          loadDashboard();
+        });
+      } else if (currentTab === 'orders') {
+        el.innerHTML = `
+          <table>
+            <thead><tr><th>Order</th><th>Client & Address</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
+            <tbody>
+              ${state.orders.map(o => `
+                <tr>
+                  <td class="mono">${o.id}<br><span style="color:var(--muted);">${new Date(o.createdAt).toLocaleDateString()}</span></td>
+                  <td><strong>${o.customer.name}</strong><br><span style="font-size:12px;color:var(--muted);">${o.customer.address}</span></td>
+                  <td>${o.items.map(i => `${i.qty}× ${i.name} (EU ${i.size})`).join('<br>')}</td>
+                  <td class="mono">$${o.total}</td>
+                  <td>
+                    <select onchange="updateOrderStatus('${o.id}', this.value)" style="padding:6px;border:1px solid var(--hairline);">
+                      ${['Processing', 'In Tailoring', 'Shipped', 'Delivered'].map(s => `<option ${o.fulfillmentStatus === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    </select>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } else if (currentTab === 'fittings') {
+        el.innerHTML = `
+          <table>
+            <thead><tr><th>ID</th><th>Client</th><th>Showroom</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody>
+              ${state.fittings.map(f => `
+                <tr>
+                  <td class="mono">${f.id}</td>
+                  <td>${f.client}<br><span style="font-size:11px;color:var(--muted);">${f.email}</span></td>
+                  <td>${f.showroom}</td>
+                  <td class="mono">${f.date}</td>
+                  <td>
+                    <select onchange="updateFitting('${f.id}', this.value)" style="padding:6px;border:1px solid var(--hairline);">
+                      ${['Requested', 'Confirmed', 'Completed'].map(s => `<option ${f.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    </select>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } else if (currentTab === 'cms') {
+        el.innerHTML = `
+          <form id="cmsForm" style="background:var(--surface);border:1px solid var(--hairline);padding:24px;max-width:640px;">
+            <div class="field"><label>Hero Statement</label><textarea name="heroSubtitle" rows="3">${state.cms.heroSubtitle}</textarea></div>
+            <div class="field"><label>Complimentary Courier Threshold (USD)</label><input type="number" name="freeShippingThreshold" value="${state.cms.freeShippingThreshold}" /></div>
+            <div class="field">
+              <label>Archive Lock (Pause Public Checkout)</label>
+              <select name="archiveLocked">
+                <option value="false" ${!state.cms.archiveLocked ? 'selected' : ''}>Unlocked — Public Checkout Open</option>
+                <option value="true" ${state.cms.archiveLocked ? 'selected' : ''}>Locked — Maintenance / Private Audit</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-primary">Publish CMS Changes</button>
+          </form>
+        `;
+        document.getElementById('cmsForm').addEventListener('submit', async e => {
+          e.preventDefault();
+          const fd = Object.fromEntries(new FormData(e.target));
+          await apiFetch('/api/admin/cms', {
+            method: 'PATCH',
+            body: JSON.stringify({
+              heroSubtitle: fd.heroSubtitle,
+              freeShippingThreshold: Number(fd.freeShippingThreshold),
+              archiveLocked: fd.archiveLocked === 'true'
+            })
+          });
+          loadDashboard();
+        });
+      } else if (currentTab === 'security') {
+        el.innerHTML = `
+          <table>
+            <thead><tr><th>Log ID</th><th>Timestamp</th><th>Actor</th><th>Event</th><th>Details</th></tr></thead>
+            <tbody>
+              ${state.auditLogs.map(l => `
+                <tr>
+                  <td class="mono">${l.id}</td>
+                  <td class="mono" style="color:var(--muted);">${new Date(l.timestamp).toLocaleString()}</td>
+                  <td class="mono">${l.actor}</td>
+                  <td><span class="badge">${l.action}</span></td>
+                  <td>${l.detail}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+    }
+
+    async function deleteProduct(id) {
+      await apiFetch(`/api/admin/products/${id}`, { method: 'DELETE' });
+      loadDashboard();
+    }
+
+    async function updateOrderStatus(id, fulfillmentStatus) {
+      await apiFetch(`/api/admin/orders/${id}`, { method: 'PATCH', body: JSON.stringify({ fulfillmentStatus }) });
+      loadDashboard();
+    }
+
+    async function updateFitting(id, status) {
+      await apiFetch(`/api/admin/fittings/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) });
+      loadDashboard();
+    }
+  </script>
+</body>
+</html>

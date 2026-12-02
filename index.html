@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OBJECT / GARMENT — Architectural Menswear</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F6F5F2;
+      --surface: #FFFFFF;
+      --ink: #111111;
+      --muted: #6E6D68;
+      --border: #111111;
+      --hairline: rgba(17, 17, 17, 0.16);
+      --accent: #111111;
+      --ok: #155724;
+      --err: #9B1C1C;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; background: none; border: none; color: inherit; }
+
+    /* Top Studio Header (dmcg.co inspired) */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(246, 245, 242, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 18px 32px;
+    }
+    .nav-left, .nav-right { display: flex; gap: 24px; align-items: center; }
+    .nav-right { justify-content: flex-end; }
+    .nav-link { font-size: 13px; letter-spacing: -0.01em; opacity: 0.65; transition: opacity 0.2s; }
+    .nav-link:hover, .nav-link.active { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+    .wordmark { font-size: 15px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; text-align: center; }
+
+    /* Hero Statement */
+    .hero {
+      padding: 64px 32px 48px;
+      border-bottom: 1px solid var(--hairline);
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 32px;
+      align-items: end;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 4vw, 52px);
+      font-weight: 400;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      max-width: 24ch;
+    }
+    .hero-meta { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; text-align: right; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid var(--hairline);
+      padding: 6px 12px;
+      background: var(--surface);
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: #16A34A; }
+
+    /* Filter Bar */
+    .toolbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      padding: 16px 32px;
+      border-bottom: 1px solid var(--hairline);
+      gap: 16px;
+    }
+    .cats { display: flex; gap: 8px; flex-wrap: wrap; }
+    .cat-btn {
+      padding: 6px 14px;
+      border: 1px solid var(--hairline);
+      font-size: 12px;
+      transition: all 0.2s;
+    }
+    .cat-btn.active, .cat-btn:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+    /* Editorial Gallery Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--hairline);
+    }
+    @media (max-width: 960px) { .grid { grid-template-columns: repeat(2, 1fr); } .hero { grid-template-columns: 1fr; } .hero-meta { align-items: flex-start; text-align: left; } }
+    @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } header { padding: 14px 18px; } }
+
+    .card {
+      border-right: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background 0.25s;
+    }
+    .card:nth-child(3n) { border-right: none; }
+    .card-img-wrap {
+      aspect-ratio: 4/5;
+      overflow: hidden;
+      background: #EAE8E3;
+      position: relative;
+      cursor: pointer;
+    }
+    .card-img-wrap img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .card:hover .card-img-wrap img { transform: scale(1.035); }
+    .card-code {
+      position: absolute; top: 14px; left: 14px;
+      background: rgba(246, 245, 242, 0.9);
+      padding: 4px 8px;
+      border: 1px solid var(--hairline);
+    }
+    .card-body { padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 12px; }
+    .card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .card-title { font-size: 15px; font-weight: 500; letter-spacing: -0.01em; }
+    .card-price { font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+    .card-sub { font-size: 12px; color: var(--muted); }
+    .card-actions { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid var(--hairline); }
+    .btn-outline {
+      border: 1px solid var(--ink);
+      padding: 7px 14px;
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      transition: all 0.2s;
+    }
+    .btn-outline:hover { background: var(--ink); color: var(--bg); }
+    .btn-primary {
+      background: var(--ink);
+      color: var(--bg);
+      padding: 13px 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      width: 100%;
+      transition: opacity 0.2s;
+    }
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Modal & Slide-over Drawer */
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(17, 17, 17, 0.45);
+      display: none; z-index: 60;
+    }
+    .backdrop.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0;
+      width: min(480px, 100vw);
+      background: var(--bg);
+      border-left: 1px solid var(--ink);
+      z-index: 70;
+      transform: translateX(100%);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex; flex-direction: column;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .drawer-body { padding: 24px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 20px; }
+    .drawer-foot { padding: 20px 24px; border-top: 1px solid var(--hairline); background: var(--surface); }
+
+    .modal {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: min(860px, 94vw); max-height: 90vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--ink);
+      z-index: 80; display: none;
+    }
+    .modal.open { display: grid; grid-template-columns: 1fr 1fr; }
+    @media (max-width: 720px) { .modal.open { grid-template-columns: 1fr; } }
+
+    .size-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .size-btn {
+      border: 1px solid var(--hairline); padding: 10px; text-align: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    }
+    .size-btn.selected { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .size-btn.soldout { opacity: 0.35; text-decoration: line-through; cursor: not-allowed; }
+
+    /* Secure Checkout Form */
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; color: var(--muted); }
+    .field input, .field select {
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      padding: 11px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--ink); }
+    .vault-box {
+      border: 1px solid var(--ink);
+      background: var(--surface);
+      padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .vault-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .alert { padding: 12px; font-size: 12px; border: 1px solid; }
+    .alert.err { border-color: var(--err); color: var(--err); background: #FEF2F2; }
+    .alert.ok { border-color: var(--ok); color: var(--ok); background: #F0FDF4; }
+
+    /* About & Showroom Section */
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--hairline);
+    }
+    @media (max-width: 760px) { .about-grid { grid-template-columns: 1fr; } }
+    .about-col { padding: 48px 32px; border-right: 1px solid var(--hairline); display: flex; flex-direction: column; gap: 18px; }
+    footer { padding: 28px 32px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <nav class="nav-left">
+      <button class="nav-link active" onclick="scrollToSection('catalog')">Catalog</button>
+      <button class="nav-link" onclick="scrollToSection('showroom')">Showroom</button>
+      <a class="nav-link" href="/admin.html">Studio OS ↗</a>
+    </nav>
+    <a href="#" class="wordmark">OBJECT / GARMENT</a>
+    <div class="nav-right">
+      <button class="mono" onclick="copyStudioEmail()" id="copyEmailBtn">office@object-garment.co [Copy]</button>
+      <button class="btn-outline" onclick="toggleBag(true)">Bag (<span id="bagCount">0</span>)</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <div class="mono" style="margin-bottom: 14px; color: var(--muted);">AUTUMN / WINTER — PERMANENT ARCHIVE</div>
+      <h1 id="heroSubtitle">Architectural tailoring and monolithic outerwear engineered for permanence.</h1>
+    </div>
+    <div class="hero-meta">
+      <div class="pill">
+        <span class="dot"></span>
+        <span class="mono" id="gatewayBadge">TLS 1.3 + HMAC-SHA256 PAYMENT VAULT ACTIVE</span>
+      </div>
+      <div class="mono" style="color: var(--muted);">NEW YORK — MILAN — TOKYO</div>
+    </div>
+  </section>
+
+  <div class="toolbar" id="catalog">
+    <div class="cats" id="categoryFilters">
+      <button class="cat-btn active" data-cat="All">All Objects</button>
+      <button class="cat-btn" data-cat="Outerwear">Outerwear</button>
+      <button class="cat-btn" data-cat="Tailoring">Tailoring</button>
+      <button class="cat-btn" data-cat="Shirting">Shirting</button>
+      <button class="cat-btn" data-cat="Knitwear">Knitwear</button>
+      <button class="cat-btn" data-cat="Footwear">Footwear</button>
+    </div>
+    <div class="mono" style="color: var(--muted);" id="catalogCount">LOADING ARCHIVE...</div>
+  </div>
+
+  <main class="grid" id="productGrid"></main>
+
+  <section class="about-grid" id="showroom">
+    <div class="about-col">
+      <div class="mono" style="color: var(--muted);">01 / DESIGN PRACTICE & MATERIALITY</div>
+      <h2 style="font-weight: 400; font-size: 24px; letter-spacing: -0.02em;">Zero-compromise menswear milled in Biella, Huddersfield, and Hawick.</h2>
+      <p style="font-size: 14px; color: var(--muted); max-width: 52ch;">
+        Every garment is produced in numbered studio editions. Prices, stock availability, and cryptographic payment intents are verified server-side prior to settlement.
+      </p>
+      <div style="display: flex; gap: 12px; margin-top: 8px;">
+        <button class="btn-outline" onclick="copyStudioEmail()">office@object-garment.co</button>
+        <a class="btn-outline" href="/admin.html">Open Studio Admin →</a>
+      </div>
+    </div>
+    <div class="about-col" style="border-right: none;">
+      <div class="mono" style="color: var(--muted);">02 / PRIVATE SHOWROOM FITTING</div>
+      <form id="fittingForm" style="display: flex; flex-direction: column; gap: 12px;">
+        <div class="vault-row">
+          <div class="field"><label>Full Name</label><input required name="client" placeholder="Julian Mercer" /></div>
+          <div class="field"><label>Email</label><input required type="email" name="email" placeholder="julian@domain.com" /></div>
+        </div>
+        <div class="vault-row">
+          <div class="field">
+            <label>Showroom</label>
+            <select name="showroom">
+              <option>New York — Mercer St</option>
+              <option>Milan — Via Solferino</option>
+              <option>Tokyo — Aoyama</option>
+            </select>
+          </div>
+          <div class="field"><label>Preferred Date</label><input required type="date" name="date" /></div>
+        </div>
+        <button type="submit" class="btn-outline" style="align-self: flex-start; padding: 10px 18px;">Request Private Appointment</button>
+        <div id="fittingFeedback"></div>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <span class="mono">© 2026 OBJECT / GARMENT STUDIO</span>
+    <span class="mono" style="color: var(--muted);">PCI-DSS COMPLIANT TOKENIZED CHECKOUT</span>
+  </footer>
+
+  <!-- Garment Detail Modal -->
+  <div class="backdrop" id="modalBackdrop" onclick="closeModal()"></div>
+  <div class="modal" id="productModal">
+    <div style="background: #EAE8E3; aspect-ratio: 4/5;">
+      <img id="modalImg" src="" alt="" style="width: 100%; height: 100%; object-fit: cover;" />
+    </div>
+    <div style="padding: 28px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px;">
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <span class="mono" id="modalCode">OBJ-01</span>
+          <button class="mono" onclick="closeModal()">[ESC / CLOSE]</button>
+        </div>
+        <h2 id="modalTitle" style="font-size: 22px; font-weight: 500; margin-bottom: 6px;"></h2>
+        <div class="mono" id="modalPrice" style="font-size: 15px; margin-bottom: 16px;"></div>
+        <p id="modalDesc" style="font-size: 13px; color: var(--muted); margin-bottom: 18px;"></p>
+        <div style="border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); padding: 12px 0; display: flex; flex-direction: column; gap: 6px;">
+          <div class="mono" id="modalFabric"></div>
+          <div class="mono" id="modalOrigin" style="color: var(--muted);"></div>
+          <div class="mono" id="modalFit" style="color: var(--muted);"></div>
+        </div>
+      </div>
+      <div>
+        <div class="mono" style="margin-bottom: 8px;">SELECT EU SIZE</div>
+        <div class="size-grid" id="modalSizes"></div>
+        <button class="btn-primary" style="margin-top: 16px;" id="modalAddBtn">Add to Bag</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Bag & Zero-Trust Payment Drawer -->
+  <div class="backdrop" id="bagBackdrop" onclick="toggleBag(false)"></div>
+  <aside class="drawer" id="bagDrawer">
+    <div class="drawer-head">
+      <span class="mono">ARCHIVE BAG & SECURE CHECKOUT</span>
+      <button class="mono" onclick="toggleBag(false)">[CLOSE]</button>
+    </div>
+    <div class="drawer-body" id="bagBody"></div>
+    <div class="drawer-foot" id="bagFoot"></div>
+  </aside>
+
+  <script>
+    let products = [];
+    let bag = JSON.parse(localStorage.getItem('og_bag') || '[]');
+    let selectedCategory = 'All';
+    let selectedSize = '48';
+    let serverConfig = { freeShippingThreshold: 500, archiveLocked: false, liveStripeEnabled: false };
+    let checkoutStep = 'BAG'; // 'BAG' | 'PAYMENT' | 'RECEIPT'
+    let activeIntent = null;
+    let lastOrder = null;
+
+    async function init() {
+      try {
+        const [cfgRes, prodRes] = await Promise.all([
+          fetch('/api/config'),
+          fetch('/api/products')
+        ]);
+        serverConfig = await cfgRes.json();
+        products = await prodRes.json();
+
+        if (serverConfig.cms?.heroSubtitle) {
+          document.getElementById('heroSubtitle').textContent = serverConfig.cms.heroSubtitle;
+        }
+        document.getElementById('gatewayBadge').textContent = serverConfig.liveStripeEnabled
+          ? 'STRIPE LIVE PAYMENT INTENT ENGINE ACTIVE'
+          : 'ZERO-TRUST HMAC-SHA256 SANDBOX VAULT ACTIVE';
+
+        renderCatalog();
+        updateBagBadge();
+      } catch (e) {
+        document.getElementById('catalogCount').textContent = 'OFFLINE — START NODE SERVER';
+      }
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById('productGrid');
+      const filtered = selectedCategory === 'All'
+        ? products
+        : products.filter(p => p.category === selectedCategory);
+
+      document.getElementById('catalogCount').textContent = `${filtered.length} EDITION OBJECTS`;
+      grid.innerHTML = filtered.map(p => {
+        const totalStock = Object.values(p.stock || {}).reduce((a, b) => a + b, 0);
+        return `
+          <article class="card">
+            <div class="card-img-wrap" onclick="openProduct('${p.id}')">
+              <span class="card-code mono">${p.id}</span>
+              <img src="${p.image}" alt="${p.name}" loading="lazy" />
+            </div>
+            <div class="card-body">
+              <div class="card-top">
+                <h3 class="card-title">${p.name}</h3>
+                <span class="card-price">$${p.price.toLocaleString()}</span>
+              </div>
+              <div class="card-sub">${p.fabric}</div>
+              <div class="card-actions">
+                <span class="mono" style="color: var(--muted);">${totalStock > 0 ? totalStock + ' IN ARCHIVE' : 'SOLD OUT'}</span>
+                <button class="btn-outline" onclick="openProduct('${p.id}')">Inspect / Add</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('categoryFilters').addEventListener('click', e => {
+      if (!e.target.dataset.cat) return;
+      selectedCategory = e.target.dataset.cat;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === selectedCategory));
+      renderCatalog();
+    });
+
+    function openProduct(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('modalImg').src = p.image;
+      document.getElementById('modalCode').textContent = `${p.id} / ${p.category}`;
+      document.getElementById('modalTitle').textContent = p.name;
+      document.getElementById('modalPrice').textContent = `$${p.price.toLocaleString()} USD`;
+      document.getElementById('modalDesc').textContent = p.description;
+      document.getElementById('modalFabric').textContent = `MATERIAL: ${p.fabric}`;
+      document.getElementById('modalOrigin').textContent = `ORIGIN: ${p.origin}`;
+      document.getElementById('modalFit').textContent = `SILHOUETTE: ${p.fit}`;
+
+      const sizes = ['46', '48', '50', '52'];
+      selectedSize = sizes.find(s => (p.stock[s] || 0) > 0) || '48';
+
+      const renderSizes = () => {
+        document.getElementById('modalSizes').innerHTML = sizes.map(s => {
+          const count = p.stock[s] || 0;
+          return `<button class="size-btn ${s === selectedSize ? 'selected' : ''} ${count === 0 ? 'soldout' : ''}"
+            ${count === 0 ? 'disabled' : ''} onclick="selectModalSize('${p.id}', '${s}')">EU ${s}<br><span style="font-size:9px;opacity:.7;">${count} left</span></button>`;
+        }).join('');
+      };
+      window.selectModalSize = (pid, s) => { selectedSize = s; renderSizes(); };
+      renderSizes();
+
+      const addBtn = document.getElementById('modalAddBtn');
+      const hasStock = (p.stock[selectedSize] || 0) > 0;
+      addBtn.disabled = !hasStock || serverConfig.archiveLocked;
+      addBtn.textContent = serverConfig.archiveLocked ? 'Archive Locked' : (hasStock ? `Add Size ${selectedSize} — $${p.price}` : 'Sold Out');
+      addBtn.onclick = () => {
+        addToBag(p, selectedSize);
+        closeModal();
+        toggleBag(true);
+      };
+
+      document.getElementById('modalBackdrop').classList.add('open');
+      document.getElementById('productModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+      document.getElementById('productModal').classList.remove('open');
+    }
+
+    function addToBag(product, size) {
+      const existing = bag.find(i => i.id === product.id && i.size === size);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        bag.push({ id: product.id, name: product.name, price: product.price, size, qty: 1, image: product.image });
+      }
+      saveBag();
+    }
+
+    function updateQty(idx, delta) {
+      bag[idx].qty += delta;
+      if (bag[idx].qty <= 0) bag.splice(idx, 1);
+      saveBag();
+      renderBag();
+    }
+
+    function saveBag() {
+      localStorage.setItem('og_bag', JSON.stringify(bag));
+      updateBagBadge();
+    }
+
+    function updateBagBadge() {
+      document.getElementById('bagCount').textContent = bag.reduce((s, i) => s + i.qty, 0);
+    }
+
+    function toggleBag(open) {
+      document.getElementById('bagBackdrop').classList.toggle('open', open);
+      document.getElementById('bagDrawer').classList.toggle('open', open);
+      if (open) {
+        checkoutStep = 'BAG';
+        renderBag();
+      }
+    }
+
+    function renderBag() {
+      const body = document.getElementById('bagBody');
+      const foot = document.getElementById('bagFoot');
+
+      if (checkoutStep === 'RECEIPT' && lastOrder) {
+        body.innerHTML = `
+          <div class="alert ok">
+            <div class="mono" style="margin-bottom:4px;">PAYMENT CRYPTOGRAPHICALLY VERIFIED</div>
+            Order <strong>${lastOrder.id}</strong> settled via PaymentIntent <code>${lastOrder.paymentIntentId}</code>.
+          </div>
+          <div style="border: 1px solid var(--hairline); background: var(--surface); padding: 16px; display: flex; flex-direction: column; gap: 10px;">
+            <div class="mono">RECEIPT DOSSIER</div>
+            <div style="font-size: 13px;"><strong>Client:</strong> ${lastOrder.customer.name} (${lastOrder.customer.email})</div>
+            <div style="font-size: 13px;"><strong>Destination:</strong> ${lastOrder.customer.address}</div>
+            <div style="font-size: 13px;"><strong>Method:</strong> Tokenized Card •••• ${lastOrder.cardLast4 || '4242'}</div>
+            <hr style="border:none;border-top:1px solid var(--hairline);">
+            ${lastOrder.items.map(it => `<div style="display:flex;justify-content:space-between;font-size:12px;"><span>${it.qty}× ${it.name} (EU ${it.size})</span><span>$${it.lineTotal}</span></div>`).join('')}
+            <hr style="border:none;border-top:1px solid var(--hairline);">
+            <div style="display:flex;justify-content:space-between;font-weight:600;"><span>Total Paid</span><span>$${lastOrder.total} USD</span></div>
+          </div>
+        `;
+        foot.innerHTML = `<button class="btn-primary" onclick="toggleBag(false)">Return to Archive</button>`;
+        return;
+      }
+
+      if (bag.length === 0) {
+        body.innerHTML = `<div class="mono" style="color: var(--muted); padding: 40px 0; text-align: center;">YOUR ARCHIVE BAG IS EMPTY.</div>`;
+        foot.innerHTML = ``;
+        return;
+      }
+
+      const subtotal = bag.reduce((s, i) => s + i.price * i.qty, 0);
+
+      if (checkoutStep === 'BAG') {
+        body.innerHTML = `
+          ${bag.map((item, idx) => `
+            <div style="display: flex; gap: 14px; border-bottom: 1px solid var(--hairline); padding-bottom: 14px;">
+              <img src="${item.image}" style="width: 64px; height: 80px; object-fit: cover; border: 1px solid var(--hairline);" />
+              <div style="flex: 1;">
+                <div style="font-size: 13px; font-weight: 500;">${item.name}</div>
+                <div class="mono" style="color: var(--muted); margin: 4px 0;">SIZE EU ${item.size} — $${item.price}</div>
+                <div style="display: flex; align-items: center; gap: 10px; margin-top: 8px;">
+                  <button class="btn-outline" style="padding: 2px 8px;" onclick="updateQty(${idx}, -1)">-</button>
+                  <span class="mono">${item.qty}</span>
+                  <button class="btn-outline" style="padding: 2px 8px;" onclick="updateQty(${idx}, 1)">+</button>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+          <div class="field">
+            <label>VIP / Studio Access Code (Optional)</label>
+            <input id="promoInput" placeholder="e.g. ATELIER15" />
+          </div>
+          <div id="bagError"></div>
+        `;
+        foot.innerHTML = `
+          <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+            <span class="mono">ESTIMATED SUBTOTAL</span>
+            <span class="mono" style="font-size:14px;">$${subtotal.toLocaleString()} USD</span>
+          </div>
+          <button class="btn-primary" onclick="initiateSecureIntent()">Proceed to Encrypted Payment →</button>
+        `;
+      } else if (checkoutStep === 'PAYMENT' && activeIntent) {
+        const d = activeIntent.orderDraft;
+        body.innerHTML = `
+          <div class="vault-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="mono">AUTHORITATIVE SERVER QUOTE</span>
+              <span class="mono" style="color:var(--ok);">HMAC SIGNED</span>
+            </div>
+            <div style="font-size:12px;display:flex;justify-content:space-between;"><span>Subtotal</span><span>$${d.subtotal}</span></div>
+            ${d.discount > 0 ? `<div style="font-size:12px;display:flex;justify-content:space-between;color:var(--ok);"><span>Promo (${d.appliedPromo})</span><span>-$${d.discount}</span></div>` : ''}
+            <div style="font-size:12px;display:flex;justify-content:space-between;"><span>Insured Courier</span><span>${d.shipping === 0 ? 'COMPLIMENTARY' : '$' + d.shipping}</span></div>
+            <div style="font-size:14px;font-weight:600;display:flex;justify-content:space-between;border-top:1px solid var(--hairline);padding-top:8px;"><span>Verified Total</span><span>$${d.total} USD</span></div>
+          </div>
+
+          <div class="vault-box">
+            <div class="mono">TOKENIZED CARD VAULT (ZERO PAN STORAGE)</div>
+            <div class="field"><label>Cardholder Name</label><input id="cardName" value="${d.customer.name}" /></div>
+            <div class="field"><label>Card Number (Simulated Tokenization)</label><input id="cardNum" maxlength="19" value="4242 •••• •••• 4242" /></div>
+            <div class="vault-row">
+              <div class="field"><label>Expiry</label><input id="cardExp" value="09 / 29" /></div>
+              <div class="field"><label>CVC</label><input id="cardCvc" type="password" maxlength="4" value="888" /></div>
+            </div>
+          </div>
+          <div id="payError"></div>
+        `;
+        foot.innerHTML = `
+          <button class="btn-primary" id="confirmPayBtn" onclick="confirmCryptographicPayment()">Authorize & Settle $${d.total} USD</button>
+          <button class="mono" style="width:100%;margin-top:10px;text-align:center;" onclick="checkoutStep='BAG';renderBag();">← Edit Bag</button>
+        `;
+      }
+    }
+
+    async function initiateSecureIntent() {
+      const promoCode = document.getElementById('promoInput')?.value || '';
+      const body = document.getElementById('bagBody');
+      // Prompt shipping details inline before creating PaymentIntent
+      body.innerHTML = `
+        <div class="mono">STEP 1 / 2 — SHIPPING & SERVER PRICE VERIFICATION</div>
+        <div class="field"><label>Recipient Full Name</label><input id="shipName" required placeholder="Julian Mercer" /></div>
+        <div class="field"><label>Receipt Email</label><input id="shipEmail" type="email" required placeholder="julian@domain.com" /></div>
+        <div class="field"><label>Delivery Address</label><input id="shipAddr" required placeholder="482 Broome St, New York, NY 10013" /></div>
+        <div class="field"><label>Promo Code</label><input id="shipPromo" value="${promoCode}" placeholder="ATELIER15" /></div>
+        <div id="intentErr"></div>
+      `;
+      document.getElementById('bagFoot').innerHTML = `
+        <button class="btn-primary" id="createIntentBtn" onclick="requestServerIntent()">Lock Price & Create PaymentIntent →</button>
+        <button class="mono" style="width:100%;margin-top:10px;text-align:center;" onclick="checkoutStep='BAG';renderBag();">← Back to Bag</button>
+      `;
+    }
+
+    async function requestServerIntent() {
+      const btn = document.getElementById('createIntentBtn');
+      const errBox = document.getElementById('intentErr');
+      btn.disabled = true;
+      btn.textContent = 'Verifying Inventory & Signing Intent...';
+      errBox.innerHTML = '';
+
+      try {
+        const res = await fetch('/api/checkout/create-payment-intent', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Idempotency-Key': 'idem_' + Date.now()
+          },
+          body: JSON.stringify({
+            items: bag.map(i => ({ id: i.id, size: i.size, qty: i.qty })),
+            promoCode: document.getElementById('shipPromo').value,
+            customer: {
+              name: document.getElementById('shipName').value,
+              email: document.getElementById('shipEmail').value,
+              address: document.getElementById('shipAddr').value
+            }
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to create payment intent.');
+
+        activeIntent = data;
+        checkoutStep = 'PAYMENT';
+        renderBag();
+      } catch (e) {
+        errBox.innerHTML = `<div class="alert err">${e.message}</div>`;
+        btn.disabled = false;
+        btn.textContent = 'Lock Price & Create PaymentIntent →';
+      }
+    }
+
+    async function confirmCryptographicPayment() {
+      const btn = document.getElementById('confirmPayBtn');
+      const errBox = document.getElementById('payError');
+      btn.disabled = true;
+      btn.textContent = 'Verifying HMAC Signature & Settling...';
+      errBox.innerHTML = '';
+
+      try {
+        const rawCard = document.getElementById('cardNum')?.value || '4242';
+        const last4 = rawCard.replace(/\D/g, '').slice(-4) || '4242';
+
+        const res = await fetch('/api/checkout/confirm', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            paymentIntentId: activeIntent.paymentIntentId,
+            orderDraft: activeIntent.orderDraft,
+            signature: activeIntent.signature,
+            tokenizedCardLast4: last4
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Payment verification failed.');
+
+        lastOrder = data.order;
+        bag = [];
+        saveBag();
+        checkoutStep = 'RECEIPT';
+        renderBag();
+        // Refresh catalog stock counts from server
+        const prodRes = await fetch('/api/products');
+        products = await prodRes.json();
+        renderCatalog();
+      } catch (e) {
+        errBox.innerHTML = `<div class="alert err">${e.message}</div>`;
+        btn.disabled = false;
+        btn.textContent = 'Retry Settlement';
+      }
+    }
+
+    document.getElementById('fittingForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const fb = document.getElementById('fittingFeedback');
+      try {
+        const res = await fetch('/api/fittings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(fd))
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        fb.innerHTML = `<div class="alert ok">Appointment <strong>${data.booking.id}</strong> registered for ${data.booking.showroom}.</div>`;
+        e.target.reset();
+      } catch (err) {
+        fb.innerHTML = `<div class="alert err">${err.message}</div>`;
+      }
+    });
+
+    function copyStudioEmail() {
+      navigator.clipboard.writeText('office@object-garment.co');
+      const btn = document.getElementById('copyEmailBtn');
+      btn.textContent = 'office@object-garment.co [Copied]';
+      setTimeout(() => { btn.textContent = 'office@object-garment.co [Copy]'; }, 2000);
+    }
+
+    function scrollToSection(id) {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    init();
+  </script>
+</body>
+</html>
